@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080910" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>恋爱时间胶囊</title>
+    <link rel="preload" as="image" href="./assets/photos-mobile/photo30.jpg?v=2" />
+    <link rel="stylesheet" href="./styles.css?v=20260623-chapters2" />
+  </head>
+  <body class="is-locked">
+    <div class="access-gate" id="accessGate" aria-modal="true" role="dialog">
+      <div class="access-card glass">
+        <div class="access-charm" aria-hidden="true">
+          <img src="./assets/kuromi/kuromi-entry.jpg" alt="" />
+        </div>
+        <p class="kicker">Private Birthday Gift</p>
+        <h1>这是只给宝宝看的生日礼物</h1>
+        <p>输入专属密码，打开我们的恋爱时间胶囊。</p>
+        <form class="access-form" id="accessForm">
+          <label for="accessCode">访问密码</label>
+          <div>
+            <input id="accessCode" name="accessCode" type="password" inputmode="numeric" autocomplete="off" placeholder="她生日的四位数字" maxlength="12" />
+            <button class="primary" type="submit">进入</button>
+          </div>
+          <small id="accessHint">提示：她的生日，四位数。</small>
+        </form>
+      </div>
+    </div>
+
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="kuromi-layer" aria-hidden="true">
+      <i class="kuromi-charm charm-a"><span></span></i>
+      <i class="kuromi-charm charm-b"><span></span></i>
+      <i class="kuromi-spark spark-a"></i>
+      <i class="kuromi-spark spark-b"></i>
+    </div>
+    <div class="kuromi-sticker-cloud" aria-hidden="true">
+      <img class="sticker sticker-a" src="./assets/kuromi/stickers/09-heart-eye.png" alt="" />
+      <img class="sticker sticker-b" src="./assets/kuromi/stickers/14-sparkles.png" alt="" />
+      <img class="sticker sticker-c" src="./assets/kuromi/stickers/24-heart-bubble.png" alt="" />
+      <img class="sticker sticker-d" src="./assets/kuromi/stickers/28-kuromi-wink.png" alt="" />
+      <img class="sticker sticker-e" src="./assets/kuromi/stickers/04-pink-friend.png" alt="" />
+    </div>
+
+    <main class="app" id="app">
+      <section class="scene scene-loading is-active" data-scene="0">
+        <div class="glass intro-card">
+          <p class="kicker">Love Time Capsule</p>
+          <h1>正在读取我们的故事...</h1>
+          <div class="countdown glass-lite" id="countdown">
+            <div><strong>--</strong><span>天</span></div>
+            <div><strong>--</strong><span>时</span></div>
+            <div><strong>--</strong><span>分</span></div>
+            <div><strong>--</strong><span>秒</span></div>
+          </div>
+          <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+          <p class="muted" id="loadingText">把每一次心动放进时间里</p>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="1">
+        <div class="scene-head">
+          <p class="kicker">Act 01</p>
+          <h2>恋爱时间胶片</h2>
+          <p>不乱写“第一次”，只把确定发生过、值得记住的片段放在这里。</p>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <section class="scene" data-scene="2">
+        <div class="scene-head compact">
+          <p class="kicker">Act 02</p>
+          <h2>回忆长廊</h2>
+          <p>左右滑动，慢慢看。</p>
+        </div>
+        <div class="gallery" id="gallery">
+          <button class="nav-btn prev" id="prevPhoto" aria-label="上一张">‹</button>
+          <figure class="photo-frame">
+            <img id="galleryImage" alt="我们的照片" decoding="async" />
+            <figcaption id="galleryCaption"></figcaption>
+          </figure>
+          <button class="nav-btn next" id="nextPhoto" aria-label="下一张">›</button>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="3">
+        <div class="scene-head compact">
+          <p class="kicker">Act 03</p>
+          <h2>心动侦探局</h2>
+          <p>不是答题，是把她的小情绪认真读懂。</p>
+        </div>
+        <div class="quiz glass" id="quiz"></div>
+      </section>
+
+      <section class="scene" data-scene="4">
+        <div class="scene-head compact">
+          <p class="kicker">Act 04</p>
+          <h2>记忆星河</h2>
+          <p>沿着发光的小路，点开我藏起来的二十段回忆。</p>
+        </div>
+        <div class="star-field" id="memoryStars">
+          <canvas id="constellation" aria-hidden="true"></canvas>
+          <div class="star-map-label">
+            <span>Memory River</span>
+            <strong>每点亮一颗星，星河就会多亮一段。</strong>
+          </div>
+          <div class="star-core glass-lite">
+            <img src="./assets/kuromi/stickers/24-heart-bubble.png" alt="" />
+            <strong>星河信标</strong>
+            <span>Tap stars</span>
+          </div>
+          <div class="memory-hint glass-lite">
+            <span id="memoryProgress">0 / 20 已点亮</span>
+            <strong>点星星，会拆开一段藏在光里的话。</strong>
+            <div class="memory-progress"><i id="memoryProgressBar"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="5">
+        <div class="scene-head compact tree-head">
+          <p class="kicker">Act 05</p>
+          <h2>回忆生日树</h2>
+          <p>每一根树枝，都挂着一张我们。</p>
+        </div>
+        <div class="tree-stage memory-tree-stage" id="treeStage">
+          <canvas id="particleTree" aria-label="粉色粒子生日树"></canvas>
+          <div class="memory-tree" id="memoryTree" aria-label="宝丽来照片回忆树"></div>
+          <div class="tree-title">
+            <strong>Happy Birthday</strong>
+            <span>08.15</span>
+          </div>
+          <button class="gift tree-gift" id="gift" aria-label="打开礼物盒">
+            <span class="gift-glow"></span>
+            <span class="gift-lid"></span>
+            <span class="gift-box"></span>
+            <span class="gift-ribbon"></span>
+          </button>
+          <div class="gift-message glass" id="giftMessage">
+            <p>这棵树上的每一点光，都是我想送给你的偏爱。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="6">
+        <div class="scene-head compact">
+          <p class="kicker">Act 06</p>
+          <h2>她的专属档案</h2>
+          <p>把她喜欢的库洛米，也认真放进这份生日礼物里。</p>
+        </div>
+        <div class="profile-wall">
+          <article class="profile-card hero-profile">
+            <div class="kuromi-card-art" aria-hidden="true">
+              <img src="./assets/kuromi/kuromi-profile.jpg" alt="" />
+              <span></span>
+            </div>
+            <div>
+              <span>Kuromi Mode</span>
+              <strong>反差可爱的主角</strong>
+              <p>有一点酷，有一点小脾气，也有很柔软的一面。她喜欢的东西，我想记得更认真一点。</p>
+              <em class="kuromi-badge">Kuromi girl</em>
+            </div>
+          </article>
+          <div class="profile-strip">
+            <span>黑紫小恶魔</span>
+            <span>粉色小心思</span>
+            <span>只偏爱她</span>
+          </div>
+          <div class="profile-stickers" aria-hidden="true">
+            <img src="./assets/kuromi/stickers/02-kuromi-card.png" alt="" />
+            <img src="./assets/kuromi/stickers/20-pink-happy.png" alt="" />
+            <img src="./assets/kuromi/stickers/29-kuromi-love.png" alt="" />
+            <img src="./assets/kuromi/stickers/23-tears.png" alt="" />
+          </div>
+          <div class="profile-grid">
+            <article><span>喜欢</span><strong>库洛米</strong><p>小酷也可爱</p></article>
+            <article><span>生日</span><strong>08.15</strong><p>今天她最大</p></article>
+            <article><span>专属歌</span><strong>太聪明</strong><p>陈绮贞版</p></article>
+            <article><span>我的任务</span><strong>认真记住</strong><p>不是随口说说</p></article>
+          </div>
+          <p class="kuromi-note">这不是随便贴一个元素，而是把她喜欢的颜色、气质和小偏好，藏进整场生日故事里。</p>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="7">
+        <div class="scene-head compact">
+          <p class="kicker">Act 07</p>
+          <h2>偏爱清单</h2>
+          <p>不是说说而已，是以后每天都要做到的事。</p>
+        </div>
+        <div class="promise-list">
+          <button class="promise-card">
+            <span>01</span>
+            <strong>永远站在你这边</strong>
+            <p>就算你有小脾气，我也先抱抱你，再慢慢讲道理。</p>
+          </button>
+          <button class="promise-card">
+            <span>02</span>
+            <strong>认真记住你喜欢的东西</strong>
+            <p>包括库洛米、喜欢的歌、想去的地方，和你随口说的小愿望。</p>
+          </button>
+          <button class="promise-card">
+            <span>03</span>
+            <strong>把普通日子过成纪念日</strong>
+            <p>不用等节日，我也想经常给你小惊喜。</p>
+          </button>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="8">
+        <div class="scene-head compact">
+          <p class="kicker">Act 08</p>
+          <h2>未来放映室</h2>
+          <p>把以后想和你一起做的事，先藏进三段小小的预告片。</p>
+        </div>
+        <div class="dream-lab glass">
+          <div class="dream-orb" aria-hidden="true">
+            <span></span>
+            <b></b>
+            <i></i>
+            <img src="./assets/kuromi/stickers/28-kuromi-wink.png" alt="" />
+          </div>
+          <div class="dream-copy">
+            <span id="dreamMode">片段 01</span>
+            <strong id="dreamTitle">生日后的下一次见面</strong>
+            <p id="dreamText">傍晚的路灯亮起来，我们慢慢走，手里拿着你喜欢的小东西，谁都不急着回家。</p>
+          </div>
+        </div>
+        <div class="future-tickets dream-prompts">
+          <button class="ticket dream-prompt is-active" data-dream="0">
+            <span>片段 01</span>
+            <strong>下一次见面</strong>
+            <p>一段很轻的傍晚。</p>
+          </button>
+          <button class="ticket dream-prompt" data-dream="1">
+            <span>片段 02</span>
+            <strong>旅行片段</strong>
+            <p>一个想和你去的远方。</p>
+          </button>
+          <button class="ticket dream-prompt" data-dream="2">
+            <span>片段 03</span>
+            <strong>很多年后</strong>
+            <p>很久以后也认真过生日。</p>
+          </button>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="9">
+        <div class="scene-head compact">
+          <p class="kicker">Act 09</p>
+          <h2>生日愿望签</h2>
+          <p>点一下，抽一张我送给你的生日祝福。</p>
+        </div>
+        <article class="wish wish-ticket glass" id="wishCard">
+          <div class="wish-meta">
+            <span>Birthday blessing</span>
+            <b id="wishIndex">01 / 05</b>
+          </div>
+          <img class="wish-charm" src="./assets/kuromi/stickers/29-kuromi-love.png" alt="" />
+          <p id="wishText">愿你新的一岁，永远漂亮、自由、被爱包围。</p>
+          <button class="primary" id="drawWish">换一张祝福</button>
+          <small>每一张，都算数。</small>
+        </article>
+      </section>
+
+      <section class="scene" data-scene="10">
+        <div class="scene-head compact">
+          <p class="kicker">Act 10</p>
+          <h2>生日愿望</h2>
+          <p>点一下烛光，把那天的认真和今天的愿望一起收好。</p>
+        </div>
+        <div class="cake-stage glass">
+          <button class="cake cake-memory" id="cake" aria-label="点一下烛光许愿">
+            <img class="cake-memory-photo" src="./assets/photos-mobile/photo30.jpg?v=2" alt="她端着生日甜品的照片" loading="lazy" decoding="async" />
+            <span class="cake-photo-shade"></span>
+            <span class="candle"><i></i></span>
+            <span class="cake-photo-caption"><small>Our birthday memory</small><strong>许愿的时候，我会在旁边。</strong></span>
+            <span class="wish-slip">Make a wish</span>
+          </button>
+          <p id="cakeWish">先许个愿吧。</p>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="11">
+        <div class="scene-head compact">
+          <p class="kicker">Act 11</p>
+          <h2>一封藏起来的信</h2>
+          <p>这一步，要亲手打开。</p>
+        </div>
+        <button class="envelope" id="envelope" aria-label="打开信封">
+          <span class="env-glow"></span>
+          <span class="env-shadow"></span>
+          <span class="env-back"></span>
+          <span class="env-letter">
+            <strong>To 宝宝</strong>
+            <em>今天只想把偏爱都给你</em>
+            <small>打开后，下一页是我认真写给你的话。</small>
+          </span>
+          <span class="env-left"></span>
+          <span class="env-right"></span>
+          <span class="env-flap"></span>
+          <span class="env-address"><small>TO</small><strong>宝宝</strong><em>08 · 15</em></span>
+          <span class="env-seal"></span>
+        </button>
+      </section>
+
+      <section class="scene" data-scene="12">
+        <div class="scene-head compact">
+          <p class="kicker">Act 12</p>
+          <h2>写给你的信</h2>
+        </div>
+        <article class="letter" id="letterCard">
+          <header class="letter-head">
+            <span>To 宝宝</span>
+            <time>August 15</time>
+          </header>
+          <div class="letter-preview" id="letterPreview">
+            <img src="./assets/kuromi/stickers/29-kuromi-love.png" alt="" />
+            <strong>有些话，我想慢慢写给你看。</strong>
+            <p>不是模板，也不是漂亮话，是我认真想过以后留下来的字。</p>
+          </div>
+          <p id="typewriter"></p>
+          <button class="primary" id="startLetter">打开这封信</button>
+          <footer>From 一直站在你这边的人</footer>
+        </article>
+      </section>
+
+      <section class="scene" data-scene="13">
+        <div class="final">
+          <div class="final-date">
+            <span>August 15</span>
+            <i>Birthday Capsule</i>
+          </div>
+          <h2><span>宝宝</span><span>生日快乐</span></h2>
+          <figure class="final-photo">
+            <img src="./assets/photos-mobile/photo18.jpg?v=2" alt="我们的合照" loading="lazy" decoding="async" />
+            <figcaption>这一张，留给现在的我们。</figcaption>
+          </figure>
+          <p class="final-copy">这一页不是结束，是我想继续陪你往后走的开始。</p>
+          <div class="stats glass" id="stats"></div>
+          <p class="final-note">未来的每一个生日，我都希望陪你一起过。</p>
+          <div class="final-actions">
+            <button class="primary" id="replay">再看一遍</button>
+            <button class="secondary" id="jumpGallery">我们的照片</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="hud">
+      <button class="heart-btn" id="heartTap" aria-label="爱心彩蛋"><span aria-hidden="true"></span></button>
+      <button class="music" id="musicBtn" aria-label="播放音乐" aria-pressed="false">
+        <span class="music-icon" id="musicState" aria-hidden="true">♪</span>
+        <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <span class="sr-only" id="musicStatus" aria-live="polite">音乐未播放</span>
+    </aside>
+
+    <div class="gesture-tip" id="gestureTip">手机上滑继续 · 电脑滚轮/拖拽预览</div>
+    <div class="scene-progress" aria-hidden="true"><i id="sceneProgressBar"></i></div>
+    <button class="chapter-index" id="chapterIndex" type="button" aria-label="打开故事地图">01 / 14</button>
+
+    <div class="chapter-sheet" id="chapterSheet" aria-hidden="true" inert>
+      <div class="chapter-panel" role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
+        <div class="chapter-sheet-head">
+          <div>
+            <p class="kicker">Story map</p>
+            <h3 id="chapterTitle">我们的十四幕</h3>
+          </div>
+          <button class="chapter-close" id="closeChapters" type="button" aria-label="关闭故事地图">×</button>
+        </div>
+        <div class="chapter-list" id="chapterList">
+          <button class="chapter-link" type="button" data-target-scene="0"><span>00</span><strong>故事开场<small>8 月 15 日倒计时</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="1"><span>01</span><strong>恋爱时间胶片<small>2025.10.25 · 17:10</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="2"><span>02</span><strong>回忆长廊<small>慢慢翻过我们的照片</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="3"><span>03</span><strong>心动侦探局<small>认真读懂她的小情绪</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="4"><span>04</span><strong>记忆星河<small>二十段藏起来的回忆</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="5"><span>05</span><strong>回忆生日树<small>粒子、照片与一颗心</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="6"><span>06</span><strong>她的专属档案<small>库洛米与她的小偏爱</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="7"><span>07</span><strong>偏爱清单<small>以后每天都要做到的事</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="8"><span>08</span><strong>未来放映室<small>先收藏三段以后</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="9"><span>09</span><strong>生日愿望签<small>五份祝福，每一张都算数</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="10"><span>10</span><strong>生日愿望<small>一起点亮那根蜡烛</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="11"><span>11</span><strong>藏起来的信<small>要亲手打开</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="12"><span>12</span><strong>写给你的信<small>不是模板，是认真写的话</small></strong><i></i></button>
+          <button class="chapter-link" type="button" data-target-scene="13"><span>13</span><strong>宝宝，生日快乐<small>故事未完，未来继续</small></strong><i></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="memoryModal" aria-hidden="true">
+      <div class="modal-card glass">
+        <button class="close" id="closeModal" aria-label="关闭">×</button>
+        <p class="kicker">Memory</p>
+        <h3 id="modalTitle"></h3>
+        <p id="modalText"></p>
+      </div>
+    </div>
+
+    <div class="secret-page" id="secretPage" aria-hidden="true">
+      <div class="glass">
+        <img class="secret-sticker" src="./assets/kuromi/stickers/29-kuromi-love.png" alt="" />
+        <p class="kicker">Hidden</p>
+        <h2>你已经解锁男朋友全部的爱</h2>
+        <button class="primary" id="closeSecret">收好这份爱</button>
+      </div>
+    </div>
+
+    <div class="modal" id="musicModal" aria-hidden="true">
+      <div class="modal-card glass">
+        <button class="close" id="closeMusicModal" aria-label="关闭">×</button>
+        <p class="kicker">Music</p>
+        <h3>这首歌留给你亲手播放</h3>
+        <p>如果这里没有响起音乐，就打开音乐 App 搜《太聪明》陈绮贞版。网页会继续陪你往下看。</p>
+      </div>
+    </div>
+
+    <div class="photo-modal" id="photoModal" aria-hidden="true">
+      <div class="photo-modal-card">
+        <button class="close photo-close" id="closePhotoModal" aria-label="关闭">×</button>
+        <img id="photoModalImage" alt="放大的回忆照片" />
+        <p id="photoModalCaption"></p>
+      </div>
+    </div>
+
+    <audio id="bgm" preload="auto" loop data-src="./assets/music/birthday-theme.wav"></audio>
+    <script src="./script.js?v=20260623-chapters3"></script>
+  </body>
+</html>
